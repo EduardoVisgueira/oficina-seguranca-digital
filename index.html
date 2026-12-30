@@ -15,6 +15,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..800&display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <script>
+    // O endereço do site abre no questionário, que vem antes da cartilha na oficina.
+    // A cartilha abre pelo menu (index.html) ou por um link direto para uma seção.
+    if (location.pathname.endsWith('/') && !location.hash) location.replace('quiz.html');
+  </script>
 </head>
 <body>
   <a class="skip" href="#conteudo">Ir para o conteúdo</a>

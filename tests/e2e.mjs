@@ -76,6 +76,11 @@ check('cartilha: lista de protecao conta os itens',
 check('cartilha: nada e guardado no aparelho', (await js(`localStorage.length`)) === 0);
 await shot('site_index.png');
 
+await go('');
+check('endereco do site abre no questionario', (await js(`location.pathname`)).endsWith('/quiz.html'), await js(`location.pathname`));
+await js(`document.querySelector('.masthead nav a').click()`); await sleep(500);
+check('menu leva a cartilha', (await js(`location.pathname`)).endsWith('/index.html'), await js(`location.pathname`));
+
 await go('quiz.html');
 await js(`localStorage.clear()`); await go('quiz.html');
 check('inicio: "depois" indisponivel sem registros', (await visible('after-empty')) && !(await visible('after-box')));
@@ -95,6 +100,7 @@ check('envio incompleto bloqueado', (await js(`localStorage.getItem('oficina-seg
 await answer('wrong');
 const msg1 = await js(`document.getElementById('done-message').textContent`);
 check('antes: mostra numero e nao mostra acertos', msg1.includes('Participante 1') && !/acertou/.test(msg1), msg1);
+check('antes: oferece a cartilha', (await js(`document.getElementById('to-booklet').textContent`)) === 'Ler a cartilha');
 check('antes: nao oferece envio', !(await visible('share-box')));
 check('antes: nao revela gabarito', (await js(`document.querySelectorAll('#review .review-item').length`)) === 0);
 

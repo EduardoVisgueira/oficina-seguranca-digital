@@ -3,7 +3,9 @@
 Cartilha educativa em formato de site, usada como material de apoio de uma oficina presencial de
 segurança digital realizada em Fortaleza – CE.
 
-**Site:** https://eduardovisgueira.github.io/oficina-seguranca-digital/
+**Site:** https://eduardovisgueira.github.io/oficina-seguranca-digital/ (abre no questionário)
+
+**Cartilha:** https://eduardovisgueira.github.io/oficina-seguranca-digital/index.html
 
 Projeto da disciplina Atividade Extensionista III: Tecnologia Aplicada à Inclusão Digital – Análise,
 do curso de Bacharelado em Engenharia de Software (UNINTER).
