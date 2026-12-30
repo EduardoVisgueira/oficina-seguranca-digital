@@ -68,15 +68,50 @@ function buildQuestionStats(records, questions) {
   });
 }
 
-function toCsv(summary, total) {
+function findRecord(records, participant, moment) {
+  return records.find((r) => r.participant === participant && r.moment === moment);
+}
+
+// Uma linha por participante: totais e, em seguida, cada pergunta antes e depois.
+function toCsv(records, questions) {
+  const total = questions.length;
   const cell = (v) => (v === null ? '' : v);
-  const lines = [`Participante;Acertos antes (de ${total});Acertos depois (de ${total});Diferença`];
-  summary.forEach((row) => {
-    lines.push(
-      [`Participante ${row.participant}`, cell(row.before), cell(row.after), cell(row.difference)].join(';')
-    );
+  const mark = (record, i) => (!record ? '' : record.answers[i] === questions[i].answer ? 'Certo' : 'Errado');
+  const header = ['Participante', `Acertos antes (de ${total})`, `Acertos depois (de ${total})`, 'Diferença'];
+  questions.forEach((_, i) => header.push(`Pergunta ${i + 1} antes`, `Pergunta ${i + 1} depois`));
+  const lines = [header.join(';')];
+  buildSummary(records).forEach((row) => {
+    const before = findRecord(records, row.participant, 'before');
+    const after = findRecord(records, row.participant, 'after');
+    const cells = [`Participante ${row.participant}`, cell(row.before), cell(row.after), cell(row.difference)];
+    questions.forEach((_, i) => cells.push(mark(before, i), mark(after, i)));
+    lines.push(cells.join(';'));
   });
   return lines.join('\r\n');
+}
+
+// Texto do resultado, sem nome nem dado pessoal, para a pessoa enviar se quiser.
+function buildShareText(records, questions) {
+  const total = questions.length;
+  const lines = ['Resultado da oficina de segurança digital'];
+  buildSummary(records).forEach((row) => {
+    lines.push('', `Participante ${row.participant}`);
+    [['before', 'Antes'], ['after', 'Depois']].forEach(([moment, label]) => {
+      const record = findRecord(records, row.participant, moment);
+      if (!record) {
+        lines.push(`${label}: não respondeu`);
+        return;
+      }
+      const right = questions.map((q, i) => (record.answers[i] === q.answer ? i + 1 : 0)).filter(Boolean);
+      lines.push(`${label}: ${record.score} de ${total} (acertou: ${right.join(', ') || 'nenhuma'})`);
+    });
+  });
+  return lines.join('\n');
+}
+
+// Abre o WhatsApp com o texto pronto. Nada é enviado até a pessoa escolher o contato e confirmar.
+function whatsappLink(text) {
+  return 'https://wa.me/?text=' + encodeURIComponent(text);
 }
 
 if (typeof module !== 'undefined') {
@@ -90,6 +125,8 @@ if (typeof module !== 'undefined') {
     scoreAnswers,
     buildSummary,
     buildQuestionStats,
-    toCsv
+    toCsv,
+    buildShareText,
+    whatsappLink
   };
 }

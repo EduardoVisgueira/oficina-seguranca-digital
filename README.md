@@ -15,13 +15,14 @@ do curso de Bacharelado em Engenharia de Software (UNINTER).
 - **Questionário** (`quiz.html`): seis perguntas de múltipla escolha, respondidas antes e depois da
   oficina.
 - **Resultados** (`results.html`): tabela de acertos antes e depois por participante, acertos por
-  pergunta e exportação em CSV.
+  pergunta, envio pelo WhatsApp e exportação em CSV.
 
 ## Privacidade
 
 O site não pede nome nem dado pessoal. Cada pessoa recebe apenas um número de participante. As
 respostas ficam guardadas somente no aparelho em que o questionário foi respondido (`localStorage`) e
-não são enviadas para nenhum servidor.
+não são enviadas para nenhum servidor do projeto. Quem quiser pode tocar em "Enviar pelo WhatsApp":
+o site abre o aplicativo com o resultado escrito, sem nome, e a pessoa escolhe para quem mandar.
 
 A única requisição externa do site é a da fonte tipográfica, carregada do Google Fonts. Sem acesso
 à Internet o site continua funcionando com a fonte do próprio aparelho.
@@ -56,6 +57,8 @@ mostra quais perguntas já foram respondidas.
 2. Apresente a cartilha.
 3. No mesmo aparelho, cada participante responde "depois da oficina" escolhendo o seu número.
 4. Abra a página de resultados e exporte a tabela em CSV.
+
+Quando o participante usa o próprio aparelho, ele envia o resultado pelo WhatsApp ao terminar.
 
 O roteiro completo está em [docs/workshop-guide.md](docs/workshop-guide.md).
 

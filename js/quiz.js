@@ -68,6 +68,7 @@
     const review = $('review');
     review.innerHTML = '';
     $('ticket').classList.toggle('hidden', record.moment !== 'before');
+    $('share-box').classList.toggle('hidden', record.moment !== 'after');
     if (record.moment === 'before') {
       $('ticket-number').textContent = record.participant;
       message.textContent =
@@ -77,6 +78,8 @@
     }
     message.textContent =
       `Participante ${record.participant}: você acertou ${record.score} de ${QUESTIONS.length} perguntas.`;
+    const own = loadRecords(localStorage).filter((r) => r.participant === record.participant);
+    $('share').href = whatsappLink(buildShareText(own, QUESTIONS));
     QUESTIONS.forEach((q, i) => {
       const item = document.createElement('div');
       item.className = 'review-item';

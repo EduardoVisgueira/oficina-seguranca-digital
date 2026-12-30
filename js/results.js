@@ -24,6 +24,8 @@
     $('data').classList.toggle('hidden', !hasData);
     if (!hasData) return;
 
+    $('share').href = whatsappLink(buildShareText(records, QUESTIONS));
+
     $('total-before').textContent = total;
     $('total-after').textContent = total;
 
@@ -43,7 +45,7 @@
   }
 
   $('export').addEventListener('click', () => {
-    const csv = toCsv(buildSummary(loadRecords(localStorage)), total);
+    const csv = toCsv(loadRecords(localStorage), QUESTIONS);
     // BOM para o Excel abrir os acentos corretamente.
     const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
     const link = document.createElement('a');

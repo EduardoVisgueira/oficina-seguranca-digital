@@ -95,6 +95,7 @@ check('envio incompleto bloqueado', (await js(`localStorage.getItem('oficina-seg
 await answer('wrong');
 const msg1 = await js(`document.getElementById('done-message').textContent`);
 check('antes: mostra numero e nao mostra acertos', msg1.includes('Participante 1') && !/acertou/.test(msg1), msg1);
+check('antes: nao oferece envio', !(await visible('share-box')));
 check('antes: nao revela gabarito', (await js(`document.querySelectorAll('#review .review-item').length`)) === 0);
 
 await js(`document.getElementById('next-participant').click()`);
@@ -110,6 +111,13 @@ await answer('right');
 const msg2 = await js(`document.getElementById('done-message').textContent`);
 check('depois: mostra acertos 6 de 6', msg2.includes('6 de 6'), msg2);
 check('depois: mostra gabarito das 6', (await js(`document.querySelectorAll('#review .review-item').length`)) === 6);
+check('depois: oferece o envio pelo WhatsApp', await visible('share-box'));
+const sent = await js(`document.getElementById('share').href`);
+check('envio: abre o WhatsApp sem destinatario definido', sent.startsWith('https://wa.me/?text='), sent);
+const sentText = new URL(sent).searchParams.get('text');
+check('envio: traz so o participante que respondeu, com acertos por pergunta',
+  sentText === 'Resultado da oficina de segurança digital\n\nParticipante 1\nAntes: 0 de 6 (acertou: nenhuma)\nDepois: 6 de 6 (acertou: 1, 2, 3, 4, 5, 6)', sentText);
+check('depois: sem rolagem horizontal', await js(`document.documentElement.scrollWidth <= window.innerWidth`));
 await shot('site_quiz_done.png');
 await js(`document.getElementById('next-participant').click()`);
 check('participante 1 sai da lista do "depois"', (await js(`[...document.querySelectorAll('#participant-select option')].map(o=>o.value).join()`)) === '2');
@@ -125,7 +133,12 @@ check('resultados: linhas corretas', JSON.stringify(rows) === JSON.stringify(['P
 const qrows = await js(`[...document.querySelectorAll('#question-body tr')].map(tr => tr.children[1].textContent + '/' + tr.children[2].textContent)`);
 check('resultados: acertos por pergunta 1/1', qrows.length === 6 && qrows.every((x) => x === '1/1'), qrows);
 check('resultados: tabela cabe na tela', await js(`[...document.querySelectorAll('table')].every(t => t.getBoundingClientRect().right <= window.innerWidth)`));
-check('csv', (await js(`toCsv(buildSummary(loadRecords(localStorage)), 6)`)).split('\r\n')[1] === 'Participante 1;0;6;6');
+const csv = (await js(`toCsv(loadRecords(localStorage), QUESTIONS)`)).split('\r\n');
+check('csv: totais e acertos por pergunta', csv.length === 3 && csv[0].split(';').length === 16 &&
+  csv[1] === 'Participante 1;0;6;6' + ';Errado;Certo'.repeat(6) && csv[2] === 'Participante 2;6;;' + ';Certo;'.repeat(6), csv);
+const sentAll = new URL(await js(`document.getElementById('share').href`)).searchParams.get('text');
+check('resultados: envio traz todos os participantes',
+  sentAll.includes('Participante 1\nAntes: 0 de 6') && sentAll.includes('Participante 2\nAntes: 6 de 6') && sentAll.includes('Depois: não respondeu'), sentAll);
 await shot('site_results.png');
 check('sem erros de JavaScript', errors.length === 0, errors);
 

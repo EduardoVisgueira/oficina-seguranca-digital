@@ -687,6 +687,10 @@ label.option input {
   font-size: 1.2rem;
 }
 
+.share-box {
+  margin-bottom: 1.75rem;
+}
+
 .review-item {
   border-top: 1px solid var(--rule);
   padding-block: 1.1rem 0.2rem;
